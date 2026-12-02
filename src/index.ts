@@ -258,7 +258,13 @@ export const braceExpand = (
     return [pattern]
   }
 
-  return expand(pattern)
+  // brace-expansion turns each escaped backslash '\\' into a single '\',
+  // which then escapes the next character instead, and can turn an
+  // escaped magic character (for example '\\\*') into a live one.
+  // Double every pair, so an escaped backslash comes back out still
+  // escaped. The parity of each run of backslashes is unchanged.
+  const p = pattern.replace(/\\\\/g, '\\\\\\\\')
+  return expand(p)
 }
 minimatch.braceExpand = braceExpand
 
